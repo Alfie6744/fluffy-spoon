@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Pong</title>
+
+<style>
+body{
+    margin:0;
+    background:#111;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    font-family:Arial,sans-serif;
+}
+
+canvas{
+    background:#000;
+    border:3px solid white;
+}
+</style>
+
+</head>
+<body>
+
+<canvas id="game" width="800" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const paddleWidth = 12;
+const paddleHeight = 100;
+const paddleSpeed = 7;
+
+const left = {
+    x:20,
+    y:200,
+    score:0
+};
+
+const right = {
+    x:768,
+    y:200,
+    score:0
+};
+
+const ball = {
+    x:400,
+    y:250,
+    size:12,
+    speedX:5,
+    speedY:5
+};
+
+const keys = {};
+
+document.addEventListener("keydown",e=>keys[e.key]=true);
+document.addEventListener("keyup",e=>keys[e.key]=false);
+
+function update(){
+
+    // Spieler links
+    if(keys["w"] && left.y>0)
+        left.y-=paddleSpeed;
+
+    if(keys["s"] && left.y<canvas.height-paddleHeight)
+        left.y+=paddleSpeed;
+
+    // Spieler rechts
+    if(keys["ArrowUp"] && right.y>0)
+        right.y-=paddleSpeed;
+
+    if(keys["ArrowDown"] && right.y<canvas.height-paddleHeight)
+        right.y+=paddleSpeed;
+
+    // Ball
+    ball.x+=ball.speedX;
+    ball.y+=ball.speedY;
+
+    // Wand
+    if(ball.y<=0 || ball.y+ball.size>=canvas.height){
+        ball.speedY*=-1;
+    }
+
+    // Kollision links
+    if(
+        ball.x<=left.x+paddleWidth &&
+        ball.y+ball.size>=left.y &&
+        ball.y<=left.y+paddleHeight
+    ){
+        ball.speedX*=-1;
+    }
+
+    // Kollision rechts
+    if(
+        ball.x+ball.size>=right.x &&
+        ball.y+ball.size>=right.y &&
+        ball.y<=right.y+paddleHeight
+    ){
+        ball.speedX*=-1;
+    }
+
+    // Punkt links
+    if(ball.x>canvas.width){
+        left.score++;
+        resetBall();
+    }
+
+    // Punkt rechts
+    if(ball.x<0){
+        right.score++;
+        resetBall();
+    }
+}
+
+function resetBall(){
+    ball.x=400;
+    ball.y=250;
+    ball.speedX*=-1;
+    ball.speedY=5*(Math.random()>0.5?1:-1);
+}
+
+function draw(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Mittellinie
+    ctx.setLineDash([10,10]);
+    ctx.strokeStyle="white";
+    ctx.beginPath();
+    ctx.moveTo(canvas.width/2,0);
+    ctx.lineTo(canvas.width/2,canvas.height);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Schläger
+    ctx.fillStyle="white";
+    ctx.fillRect(left.x,left.y,paddleWidth,paddleHeight);
+    ctx.fillRect(right.x,right.y,paddleWidth,paddleHeight);
+
+    // Ball
+    ctx.fillRect(ball.x,ball.y,ball.size,ball.size);
+
+    // Score
+    ctx.font="40px Arial";
+    ctx.fillText(left.score,300,50);
+    ctx.fillText(right.score,470,50);
+}
+
+function gameLoop(){
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
